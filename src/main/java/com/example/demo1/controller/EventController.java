@@ -1,31 +1,35 @@
 package com.example.demo1.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-import java.util.List;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import com.example.demo1.model.Event;
-import com.example.demo1.service.EventService;
+import com.example.demo1.repository.EventRepository;
 
-@RestController
-@RequestMapping("/api/events")
-@CrossOrigin(origins = "*")
+@Controller
 public class EventController {
 
     @Autowired
-    private EventService eventService;
+    private EventRepository eventRepository;
 
-    @GetMapping
-    public List<Event> getAllEvents() {
-        return eventService.getAllEvents();
+    // Show event form when the app loads
+    @GetMapping("/")
+    public String showEventForm(Model model) {
+        model.addAttribute("event", new Event());
+        return "event"; // loads event.html
     }
 
-    @PostMapping
-    public Event createEvent(@RequestBody Event event) {
-        return eventService.createEvent(event);
-    }
-
-    @DeleteMapping("/{id}")
-    public void deleteEvent(@PathVariable Long id) {
-        eventService.deleteEvent(id);
+    // Handle form submission and show success page
+    @PostMapping("/registerEvent")
+    public String registerEvent(@ModelAttribute Event event, Model model) {
+        eventRepository.save(event);
+        model.addAttribute("name", event.getName());
+        model.addAttribute("eventName", event.getEventName());
+        model.addAttribute("eventDate", event.getEventDate());
+        model.addAttribute("email", event.getEmail());
+        return "success"; // loads success.html
     }
 }
